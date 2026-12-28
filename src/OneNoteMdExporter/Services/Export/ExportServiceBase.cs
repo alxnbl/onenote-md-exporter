@@ -421,7 +421,7 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
             return span.ToString();
         }
 
-        private Dictionary<string, string[]> GetTagDefDict(XElement xmlPageContent, XNamespace ns) {
+        private static Dictionary<string, string[]> GetTagDefDict(XElement xmlPageContent, XNamespace ns) {
             // Get all tag definitions from the page content
             Dictionary<string, string[]> tags = [];
 
@@ -446,13 +446,11 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
 
         /// <summary>
-        /// Convert Onenote tags to custom tags/emoticons in the text content so the tag information is conveyed to end result.
-        /// In theory you could try and replace the custom tags with markdown compatible elements (e.g. for tasks), but this has too many edge cases (e.g. task in table).
-        /// If you want to do this, you could use the "FinalizePageMdPostProcessing" method for this.
+        /// Preserve OneNote tags as text, marking To-Do tags outside tables for Markdown task-list conversion.
         /// </summary>
         /// <param name="xmlPageContent"></param>
         /// <param name="ns"></param>
-        private void ConvertOnenoteTags(XElement xmlPageContent, XNamespace ns)
+        internal static void ConvertOnenoteTags(XElement xmlPageContent, XNamespace ns)
         {
             var tagsDef = GetTagDefDict(xmlPageContent, ns);
 
@@ -480,6 +478,13 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
                 // Determine which custom tag to use
                 var customTagSymbols = tagsDef[tagElement.Attribute("index")?.Value];
                 string customTag = customTagSymbols.Length > 1 && tagElement.Attribute("completed")?.Value == "true" ? customTagSymbols[1] : customTagSymbols[0];
+
+                // Keep a plain checkbox in cells before Pandoc decides how to write the table.
+                if ((customTag is TagsDefMap.UncheckedTodoMarker or TagsDefMap.CheckedTodoMarker)
+                    && textElement.Ancestors(ns + "Cell").Any())
+                {
+                    customTag = customTag[1..^1];
+                }
 
                 // Add custom tag right before the tasks inner content
                 XCData innerNode = textElement.FirstNode as XCData;

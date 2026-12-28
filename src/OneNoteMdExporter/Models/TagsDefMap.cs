@@ -8,6 +8,8 @@ namespace alxnbl.OneNoteMdExporter.Models
 {
     public static class TagsDefMap
     {
+        internal const string UncheckedTodoMarker = "«☐»";
+        internal const string CheckedTodoMarker = "«☑»";
 
         /// <summary>
         /// KEY : id of symbol of OneNote Tag Defs
@@ -21,13 +23,13 @@ namespace alxnbl.OneNoteMdExporter.Models
             { "70", ["1"] },
             { "51", ["2"] },
             { "33", ["3"] },
-            { "3", ["«☐»", "«☑»"] }, // Tag replaced by - [ ] and - [x] md syntax
-            { "94", ["«☐»", "«☑»"] }, // Tag replaced by - [ ] and - [x] md syntax
-            { "95", ["«☐»", "«☑»"] }, // Tag replaced by - [ ] and - [x] md syntax
-            { "28", ["«☐»", "«☑»"] }, // Tag replaced by - [ ] and - [x] md syntax
-            { "71", ["«☐»", "«☑»"] }, // Tag replaced by - [ ] and - [x] md syntax
-            { "8", ["«☐»", "«☑»"] }, // Tag replaced by - [ ] and - [x] md syntax
-            { "12", ["«☐»", "«☑»"] }, // Tag replaced by - [ ] and - [x] md syntax
+            { "3", [UncheckedTodoMarker, CheckedTodoMarker] },
+            { "94", [UncheckedTodoMarker, CheckedTodoMarker] },
+            { "95", [UncheckedTodoMarker, CheckedTodoMarker] },
+            { "28", [UncheckedTodoMarker, CheckedTodoMarker] },
+            { "71", [UncheckedTodoMarker, CheckedTodoMarker] },
+            { "8", [UncheckedTodoMarker, CheckedTodoMarker] },
+            { "12", [UncheckedTodoMarker, CheckedTodoMarker] },
             { "13", ["★"] },
             { "15", ["?"] },
             { "0", ["=="] },

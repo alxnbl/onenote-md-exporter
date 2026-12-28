@@ -87,12 +87,14 @@ ___
 | Folded paragraphs | ✅ |
 | Font color| ✅ as HTML* |
 | Background color  | ✅ as HTML*  |
-| Text tags (task, star...)  | ✅ Converted into emoticons |
+| Text tags (task, star...)  | ✅ To-Do tags use Markdown task-list syntax outside tables and inline checkboxes (`☐` / `☑`) in table cells; other tags use symbols where supported |
 | Drawing | 🟠 Flattened as image | 
 | Password protected section | 🟠 Lost unless unlocked before export |
 | Handwriting  | 🔴 Lost |
 
 \* Support of the feature requires a mardown editor that supports HTML (like Joplin and Obsidian)
+
+Table checkboxes show the saved To-Do state in Markdown and Joplin exports. They are not interactive.
 
 # FAQ
 
@@ -132,10 +134,14 @@ Pandoc is released under the following licence terms, full licence details can b
 
 # Build sources
 
-* Install DotNet 10 : https://dotnet.microsoft.com/download/dotnet/8.0
+* Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 * Clone this repository
-* Extract `pandoc.exe` from `pandoc-<Version>-windows-x86_64.zip` from `/src/OneNoteMdExporter/pandoc/` folder
-* Build using Visual Studio 2019 or MSBUILD.exe (`dotnet build` do not currently support COMReference : https://aka.ms/msbuild/MSB4803) 
+* Extract `pandoc.exe` from `pandoc-<Version>-windows-x86_64.zip` into `src\OneNoteMdExporter\pandoc\` (not into a versioned subfolder).
+* With desktop OneNote and Word installed, open a Developer PowerShell for Visual Studio 2026 and run:
+  ```powershell
+  MSBuild.exe src\OneNoteMdExporter.sln /restore
+  ```
+  Use the Windows version of MSBuild from Visual Studio: `dotnet build` [does not support COM references](https://aka.ms/msbuild/MSB4803). The default Debug build needs the .NET 10 x86 runtime. Run the exporter from its build output folder so it can find Pandoc.
 
 # Contribute
 
