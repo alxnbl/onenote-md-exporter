@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Text.RegularExpressions;
 
 namespace alxnbl.OneNoteMdExporter.Services.Export
@@ -9,7 +10,7 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
     public enum AttachmentLinkIssueType
     {
         /// <summary>
-        /// The attachment has no placeholder in the page, or it cannot be determined which file a placeholder stands for
+        /// An exported attachment has a missing or unresolved link in the page
         /// </summary>
         Unresolved,
 
@@ -30,6 +31,8 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
         // PanDoc escapes the placeholder as \<\<FileName\>\>. '<' and '>' are not allowed in a file name: excluding them prevents
         // a match from spanning several placeholders, or from starting at an unrelated \<\< typed by the user.
         private static readonly Regex PlaceholderRegex = new(@"\\<\\<(?<fileName>[^<>\r\n]+?)\\>\\>");
+        private static readonly Regex HtmlTableTokenRegex = new(
+            @"(?<openTable><table\b[^>]*>)|(?<closeTable></table\s*>)|&lt;&lt;(?<fileName>(?:(?!&(?:lt|gt);)[^<>\r\n])+)&gt;&gt;");
 
         /// <summary>
         /// Insert the attachment links. Text that does not match the name of an attachment of the page is left untouched.
@@ -46,6 +49,7 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
             var missingNames = missingAttachementNames.ToHashSet();
             var placeholderCounts = PlaceholderRegex.Matches(pageMd).CountBy(GetFileName).ToDictionary();
+            var htmlTableNames = GetHtmlTableFileNames(pageMd).ToHashSet();
             var linkableAttachements = new Dictionary<string, List<Attachement>>();
 
             foreach (var group in attachements.GroupBy(a => a.FriendlyFileName ?? string.Empty))
@@ -68,6 +72,9 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
                 if (!isSingleFile)
                     issues.Add(new AttachmentLinkIssue(AttachmentLinkIssueType.OrderAssumed, fileName, sameName));
+
+                if (htmlTableNames.Contains(fileName))
+                    issues.Add(new AttachmentLinkIssue(AttachmentLinkIssueType.Unresolved, fileName, sameName));
 
                 linkableAttachements[fileName] = sameName;
             }
@@ -95,6 +102,22 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
         /// Get the original file name by removing the backslash escapes added by PanDoc
         /// </summary>
         private static string GetFileName(Match placeholder)
-            => Regex.Replace(placeholder.Groups["fileName"].Value, @"\\(.)", "$1");
+            // CommonMark backslash escapes apply only to ASCII punctuation.
+            => Regex.Replace(placeholder.Groups["fileName"].Value, @"\\([!-/:-@\[-`{-~])", "$1");
+
+        private static IEnumerable<string> GetHtmlTableFileNames(string pageMd)
+        {
+            // PanDoc writes these placeholders as HTML entities, not Markdown escapes.
+            var tableDepth = 0;
+            foreach (Match token in HtmlTableTokenRegex.Matches(pageMd))
+            {
+                if (token.Groups["openTable"].Success)
+                    tableDepth++;
+                else if (token.Groups["closeTable"].Success)
+                    tableDepth = Math.Max(0, tableDepth - 1);
+                else if (tableDepth > 0)
+                    yield return WebUtility.HtmlDecode(token.Groups["fileName"].Value);
+            }
+        }
     }
 }

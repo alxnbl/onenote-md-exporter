@@ -28,6 +28,6 @@
   "FoundXSectionsAndSecGrp": "--> 在章节组中找到 {0} 个章节\n",
   "Page": "页面",
   "WarnAttachmentNotInCache": "附件“{0}”在 OneNote 缓存中不可用，未导出。请在 OneNote 中启用“下载所有文件和图像”（文件 > 选项 > 同步），同步笔记本后重新导出。",
-  "WarnAttachmentLinkUnresolved": "附件“{0}”已导出，但无法在页面中可靠地建立链接。请对照 OneNote 中的页面手动添加链接。已导出的文件：{1}",
+  "WarnAttachmentLinkUnresolved": "附件“{0}”已导出，但页面中可能缺少部分链接。请对照 OneNote 中的页面，手动添加缺失的链接。已导出的文件：{1}",
   "WarnAttachmentLinkOrderAssumed": "此页面有多个名为“{0}”的附件。它们已按 OneNote 报告的顺序建立链接：请检查每个链接是否打开正确的文件。已导出的文件：{1}"
 }
