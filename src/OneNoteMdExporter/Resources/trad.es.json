@@ -32,5 +32,8 @@
   "Page": "Página",
   "Section": "Sección",
   "ExportEndedWithErrors": "--> ADVERTENCIA: la exportación de su cuaderno ha terminado con {1} página(s) con error.\\Puede encontrar más detalles en el archivo de registro '{2}'.\\nCarpeta de exportación : '{0}'",
-  "ErrorPreventToCommunicateWithOneNote": "Ocurrió un error al intentar comunicarse con OneNote. Su instalación de Office puede estar corrupta. Puede intentar solucionarlo ejecutando la utilidad de reparación de Office. Por favor, consulte : https://support.microsoft.com/en-us/office/repair-an-office-application-7821d4b6-7c1d-4205-aa0e-a6b40c5bb88b ."
+  "ErrorPreventToCommunicateWithOneNote": "Ocurrió un error al intentar comunicarse con OneNote. Su instalación de Office puede estar corrupta. Puede intentar solucionarlo ejecutando la utilidad de reparación de Office. Por favor, consulte : https://support.microsoft.com/en-us/office/repair-an-office-application-7821d4b6-7c1d-4205-aa0e-a6b40c5bb88b .",
+  "WarnAttachmentNotInCache": "El archivo adjunto '{0}' no está disponible en la caché de OneNote y no se ha exportado. En OneNote, active 'Descargar todos los archivos e imágenes' (Archivo > Opciones > Sincronización), sincronice el bloc de notas y vuelva a exportarlo.",
+  "WarnAttachmentLinkUnresolved": "El archivo adjunto '{0}' se ha exportado, pero no se ha podido enlazar de forma fiable en la página. Compare la página con OneNote y añada el enlace manualmente. Archivo(s) exportado(s): {1}",
+  "WarnAttachmentLinkOrderAssumed": "Varios archivos adjuntos de esta página se llaman '{0}'. Se han enlazado en el orden indicado por OneNote: compruebe que cada enlace abre el archivo correcto. Archivo(s) exportado(s): {1}"
 } 

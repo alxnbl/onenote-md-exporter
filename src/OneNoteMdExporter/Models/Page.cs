@@ -39,6 +39,11 @@ namespace alxnbl.OneNoteMdExporter.Models
         public IList<Attachement> ImageAttachements { get => Attachements.Where(a => a.Type == AttachementType.Image).ToList(); }
         public IList<Attachement> FileAttachements { get => Attachements.Where(a => a.Type == AttachementType.File).ToList(); }
 
+        /// <summary>
+        /// Names of the file attachments that are not available in the OneNote cache and cannot be exported
+        /// </summary>
+        public IList<string> MissingAttachementNames { get; } = [];
+
         public string Author { get; internal set; }
 
         /// <summary>
