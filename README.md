@@ -103,6 +103,8 @@ ___
 
 * Some of my images are lost / broken during export
   * Try to enable the option `Download all files and images` from `File -> Options -> Sync`. Force synchronisation of your notebook and try again the export.
+  * For images broken in an earlier export, keep your backups and export again to a new folder. Check the images before replacing the old export.
+  * EMF and WMF images are exported without conversion. Some Markdown viewers cannot display them even when the image file is present.
 
 * Some attachments appear as `<<file.pdf>>` instead of a link
   * Fixed cases: several attachments next to each other, file names containing characters escaped in markdown (`_`, `[`, `]`...), and one file referenced several times in a page. Files are still stored in the resource folder under a unique ID.

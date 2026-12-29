@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Net;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -162,7 +161,7 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
                 // Copy images extracted from DocX to Export folder and add them in the list of attachments of the page
                 try
                 {
-                    ExtractImagesToResourceFolder(page, ref pageMd);
+                    ExtractImagesToResourceFolder(page, ref pageMd, ConverterService.GetPandocFolderPath(GetTmpFolder(page)));
                 }
                 catch (COMException ex)
                 {
@@ -576,84 +575,50 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
 
         /// <summary>
-        /// Replace PanDoc IMG HTML tag by markdown reference and copy image file into notebook export directory
+        /// Move Pandoc-extracted images into the export and update their references.
         /// </summary>
-        /// <param name="page">Section page</param>
-        /// <param name="mdFileContent">Content of the MD file</param>
-        /// <param name="resourceFolderPath">The path to the notebook folder where store attachments</param>
-        public void ExtractImagesToResourceFolder(Page page, ref string mdFileContent)
+        public void ExtractImagesToResourceFolder(Page page, ref string mdFileContent, string pandocFolder)
         {
-            
-            string processImgTag(string tag, bool outputHtmlTag)
+            mdFileContent = PandocImageLinks.Rewrite(mdFileContent, AppSettings.PostProcessingMdImgRef, ExportImage);
+
+            string ExportImage(string source)
             {
-                // http://regexstorm.net/tester
-                string regexImgAttributes = "<img src=\"(?<src>[^\"]+)\".* />";
+                if (!Path.IsPathFullyQualified(source))
+                    return null;
 
-                MatchCollection matches = Regex.Matches(tag, regexImgAttributes, RegexOptions.IgnoreCase);
-                Match imgMatch = matches[0];
-
-                var panDocHtmlImgTagPath = Path.GetFullPath(imgMatch.Groups["src"].Value);
-                panDocHtmlImgTagPath = WebUtility.HtmlDecode(panDocHtmlImgTagPath);
-                Attachement imgAttach = page.ImageAttachements.Where(img => PathExtensions.PathEquals(img.ActualSourceFilePath, panDocHtmlImgTagPath)).FirstOrDefault();
-
-                // Only add a new attachment if this is the first time the image is referenced in the page
-                if (imgAttach == null)
+                try
                 {
-                    // Add a new attachment to current page
-                    imgAttach = new Attachement(page)
+                    var sourcePath = Path.GetFullPath(source);
+                    var relativePath = Path.GetRelativePath(pandocFolder, sourcePath);
+                    // Leave remote URLs and any local files not extracted by Pandoc alone.
+                    if (Path.IsPathRooted(relativePath) || relativePath is "." or ".." ||
+                        relativePath.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
+                        return null;
+
+                    var attachment = page.ImageAttachements.FirstOrDefault(image => PathExtensions.PathEquals(image.ActualSourceFilePath, sourcePath));
+                    if (attachment == null)
                     {
-                        Type = AttachementType.Image,
-                        ActualSourceFilePath = Path.GetFullPath(panDocHtmlImgTagPath),
-                        OriginalUserFilePath = Path.GetFullPath(panDocHtmlImgTagPath) // Not really a user file path but a PanDoc temp file
-                    };
+                        attachment = new Attachement(page)
+                        {
+                            Type = AttachementType.Image,
+                            ActualSourceFilePath = sourcePath,
+                            OriginalUserFilePath = sourcePath
+                        };
 
-                    page.Attachements.Add(imgAttach);
+                        EnsureAttachmentFileIsNotUsed(page, attachment);
+                        var destination = GetAttachmentFilePath(attachment);
+                        Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                        File.Move(sourcePath, destination);
+                        page.Attachements.Add(attachment);
+                    }
 
-                    EnsureAttachmentFileIsNotUsed(page, imgAttach);
+                    return GetAttachmentMdReference(attachment);
                 }
-
-                var attachRef = GetAttachmentMdReference(imgAttach);
-                var refLabel = Path.GetFileNameWithoutExtension(imgAttach.ActualSourceFilePath);
-
-                if (outputHtmlTag)
-                    return $"<img src=\"{attachRef}\" alt=\"{refLabel}\" />";
-                else
-                    return $"![{refLabel}]({attachRef})";
-            }
-
-            // Match <IMG> tags and any html cell tags arround
-            string pattern = @"(?<cellTagStart><(?:td|th)\b[^>]*>(?:(?!<\/(?:td|th)>)[\s\S])*?)?(?<imgTag><img\b[^>]*>)(?<cellTagEnd>(?:(?!<\/(?:td|th)>)[\s\S])*?<\/(?:td|th)>)?";
-
-            var pageTxtModified = Regex.Replace(mdFileContent, pattern, delegate (Match match)
-            {
-                string imageTag = match.ToString();
-
-                Group cellTagStart = match.Groups["cellTagStart"];
-                Group imgTag = match.Groups["imgTag"];
-                Group cellTagEnd = match.Groups["cellTagEnd"];
-
-                var imgNestedInHtmlTable = cellTagStart.Success || cellTagEnd.Success;
-
-                var newImg = processImgTag(imageTag, imgNestedInHtmlTable);
-
-                return $"{cellTagStart.Value}{newImg}{cellTagEnd.Value}";
-            });
-
-
-            // Move attachments file into output resource folder and delete tmp file
-            // In case of duplicate files, suffix attachment file name
-            foreach (var attach in page.ImageAttachements)
-            {
-                var attachFilePath = GetAttachmentFilePath(attach);
-                Directory.CreateDirectory(Path.GetDirectoryName(attachFilePath));
-                File.Copy(attach.ActualSourceFilePath, attachFilePath);
-                File.Delete(attach.ActualSourceFilePath);
-            }
-
-
-            if (AppSettings.PostProcessingMdImgRef)
-            {
-                mdFileContent = pageTxtModified;
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+                {
+                    LogError(page, ex, $"{Localizer.GetString("ErrorImageExtract")} ({Path.GetFileName(source)})");
+                    return null;
+                }
             }
         }
 

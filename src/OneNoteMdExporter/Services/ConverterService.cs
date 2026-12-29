@@ -14,6 +14,7 @@ namespace alxnbl.OneNoteMdExporter.Services
 {
     public static class ConverterService
     {
+        internal static string GetPandocFolderPath(string tmpFolderPath) => Path.Combine(tmpFolderPath, "pandoc");
 
         /// <summary>
         /// Convert DocX file into MD using PanDoc
@@ -23,7 +24,7 @@ namespace alxnbl.OneNoteMdExporter.Services
         /// <param name="tmpFolderPath">path to the folder container attachments</param>
         public static string ConvertDocxToMd(Page page, string inputFilePath, string tmpFolderPath)
         {
-            var tmpDir = Path.Combine(tmpFolderPath, "pandoc");
+            var tmpDir = GetPandocFolderPath(tmpFolderPath);
             if (Directory.Exists(tmpDir))
                 Directory.Delete(tmpDir, true);
             Directory.CreateDirectory(tmpDir);
