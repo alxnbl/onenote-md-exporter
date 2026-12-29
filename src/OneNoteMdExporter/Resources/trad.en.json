@@ -34,5 +34,8 @@
   "ExportEndedWithErrors": "--> WARNING: export of your notebook has ended with {1} page(s) on error.\\You can find more details in the log file '{2}'.\\nExport folder : '{0}'",
   "ErrorPreventToCommunicateWithOneNote": "An error occurs while trying to communicate with OneNote. Your Office installation may be corrupted. You can try to fix this by running the Office repair utility. Please refer to : https://support.microsoft.com/en-us/office/repair-an-office-application-7821d4b6-7c1d-4205-aa0e-a6b40c5bb88b .",
   "NotebookProcessingStartingPhase1": "*** Phase 1: Building notebook tree and collecting metadata... ***",
-  "NotebookProcessingStartingPhase2": "*** Phase 2: Exporting content and converting to markdown... ***"
+  "NotebookProcessingStartingPhase2": "*** Phase 2: Exporting content and converting to markdown... ***",
+  "WarnAttachmentNotInCache": "Attachment '{0}' is not available in the OneNote cache and was not exported. In OneNote, enable 'Download all files and images' (File > Options > Sync), synchronize the notebook, then export it again.",
+  "WarnAttachmentLinkUnresolved": "Attachment '{0}' was exported but could not be reliably linked in the page. Compare the page with OneNote and add the link manually. Exported file(s): {1}",
+  "WarnAttachmentLinkOrderAssumed": "Several attachments of this page are named '{0}'. They were linked in the order reported by OneNote: check that each link opens the expected file. Exported file(s): {1}"
 }
