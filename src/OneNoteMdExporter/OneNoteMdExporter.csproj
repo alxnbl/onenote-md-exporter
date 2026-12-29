@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Compile Remove="oneNoteModels.cs" />
+    <InternalsVisibleTo Include="OneNoteMdExporter.IntTests" />
   </ItemGroup>
 
   <ItemGroup>
