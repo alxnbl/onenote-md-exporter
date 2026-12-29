@@ -106,9 +106,10 @@ ___
 
 * Some attachments appear as `<<file.pdf>>` instead of a link
   * Fixed cases: several attachments next to each other, file names containing characters escaped in markdown (`_`, `[`, `]`...), and one file referenced several times in a page. Files are still stored in the resource folder under a unique ID.
-  * Remaining cases are reported as warnings in the console and in the log file, with the name of the exported files:
+  * The console and log file warn about these cases and list the exported files when available:
     * the file is not in the OneNote cache: enable `Download all files and images` as described above, then export again
     * several files of the page have the same name: they are linked in the order given by OneNote, check that each link opens the expected file. If the number of files and references differ, the text is left as is and you need to add the links manually
+    * a table is exported as HTML: references in it stay as placeholders, even if the same attachment is linked elsewhere on the page. Use the exported file listed in the warning to add any missing links manually.
   * Notes that are already exported are not repaired. Keep a backup of your OneNote notebook and of your edited notes, export again in a new folder, and check the affected notes before replacing them.
 
 # Technical characteristics

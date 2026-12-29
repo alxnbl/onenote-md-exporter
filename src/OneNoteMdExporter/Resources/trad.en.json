@@ -36,6 +36,6 @@
   "NotebookProcessingStartingPhase1": "*** Phase 1: Building notebook tree and collecting metadata... ***",
   "NotebookProcessingStartingPhase2": "*** Phase 2: Exporting content and converting to markdown... ***",
   "WarnAttachmentNotInCache": "Attachment '{0}' is not available in the OneNote cache and was not exported. In OneNote, enable 'Download all files and images' (File > Options > Sync), synchronize the notebook, then export it again.",
-  "WarnAttachmentLinkUnresolved": "Attachment '{0}' was exported but could not be reliably linked in the page. Compare the page with OneNote and add the link manually. Exported file(s): {1}",
+  "WarnAttachmentLinkUnresolved": "Attachment '{0}' was exported, but some links may be missing from the page. Compare the page with OneNote and add any missing links manually. Exported file(s): {1}",
   "WarnAttachmentLinkOrderAssumed": "Several attachments of this page are named '{0}'. They were linked in the order reported by OneNote: check that each link opens the expected file. Exported file(s): {1}"
 }

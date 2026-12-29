@@ -35,6 +35,6 @@
   "NotebookProcessingStartingPhase1": "*** Phase 1: Construction de l'arborescence du blocnote est initialisation des metadata... ***",
   "NotebookProcessingStartingPhase2": "*** Phase 2: Export du contenu et transformation... ***",
   "WarnAttachmentNotInCache": "La pièce jointe '{0}' n'est pas disponible dans le cache OneNote et n'a pas été exportée. Dans OneNote, activez 'Télécharger tous les fichiers et images' (Fichier > Options > Synchronisation), synchronisez le bloc-notes, puis relancez l'export.",
-  "WarnAttachmentLinkUnresolved": "La pièce jointe '{0}' a été exportée mais n'a pas pu être liée de manière fiable dans la page. Comparez la page avec OneNote et ajoutez le lien manuellement. Fichier(s) exporté(s) : {1}",
+  "WarnAttachmentLinkUnresolved": "La pièce jointe '{0}' a été exportée, mais certains liens peuvent manquer dans la page. Comparez la page avec OneNote et ajoutez manuellement les liens manquants. Fichier(s) exporté(s) : {1}",
   "WarnAttachmentLinkOrderAssumed": "Plusieurs pièces jointes de cette page se nomment '{0}'. Elles ont été liées dans l'ordre indiqué par OneNote : vérifiez que chaque lien ouvre le bon fichier. Fichier(s) exporté(s) : {1}"
 }

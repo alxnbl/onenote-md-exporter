@@ -79,6 +79,15 @@ namespace alxnbl.OneNoteMdExporter.IntTests
         }
 
         [Test]
+        public void BackslashBeforeLetter_DoesNotMatchAnAttachmentName()
+        {
+            var (md, issues) = InsertLinks(@"\<\<re\port.pdf\>\> \<\<report.pdf\>\>", [File("report.pdf", "res/1")]);
+
+            Assert.That(md, Is.EqualTo(@"\<\<re\port.pdf\>\> [report.pdf](res/1)"));
+            Assert.That(issues, Is.Empty);
+        }
+
+        [Test]
         public void UnmatchedPlaceholder_IsUntouched_AndDoNotPreventOtherLinks()
         {
             var (md, issues) = InsertLinks(@"1 \<\< 2 \<\<user_text\>\> \<\<a.pdf\>\>", [File("a.pdf", "res/1")]);

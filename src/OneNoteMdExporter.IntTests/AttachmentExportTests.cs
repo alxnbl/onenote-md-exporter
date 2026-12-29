@@ -1,3 +1,4 @@
+using alxnbl.OneNoteMdExporter.Infrastructure;
 using alxnbl.OneNoteMdExporter.Models;
 using alxnbl.OneNoteMdExporter.Services.Export;
 using NUnit.Framework;
@@ -80,6 +81,32 @@ namespace alxnbl.OneNoteMdExporter.IntTests
             Assert.That(metadata[0], Does.Contain($"\nid: {ids[0]}\n").And.Contain("\nfilename: b_1.pdf\n"));
             Assert.That(metadata[1], Does.Contain($"\nid: {ids[1]}\n").And.Contain("\nfilename: a.pdf\n"));
             Assert.That(_logs.Warnings, Is.Empty);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReferenceAlsoInHtmlTable_LeavesTableIntactAndLogsMissingLink(bool exportToJoplin)
+        {
+            const string fileName = "x&[1].pdf";
+            const string label = @"x&\[1\].pdf";
+            // Pandoc emits entity-encoded text when a table cell has multiple paragraphs.
+            const string table = "<table>\n<tbody>\n<tr>\n<td><p>&lt;&lt;x&amp;[1].pdf&gt;&gt;</p>\n<p>notes</p></td>\n</tr>\n</tbody>\n</table>";
+            var text = $@"\<\<{label}\>\>" + "\n\n" + table;
+            var page = CreatePage();
+            var xml = PageXml(File(fileName, "content"));
+
+            var md = exportToJoplin
+                ? new TestJoplinExportService().Export(page, xml, text)
+                : new TestMdExportService().Export(page, xml, text);
+
+            var id = page.Attachements.Single().Id;
+            var exportedFile = id + ".pdf";
+            var link = md.Split('\n')[0];
+            Assert.That(link, Does.StartWith($"[{label}]("));
+            Assert.That(link, Does.EndWith(exportToJoplin ? $"(:/{id})" : $"{exportedFile})"));
+            Assert.That(md, Is.EqualTo(link + "\n\n" + table));
+            Assert.That(_logs.Warnings, Has.Count.EqualTo(1).And.One.Matches<string>(
+                warning => warning.Contains(string.Format(Localizer.GetString("WarnAttachmentLinkUnresolved"), fileName, exportedFile))));
         }
 
         [Test]
