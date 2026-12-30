@@ -100,8 +100,6 @@ namespace alxnbl.OneNoteMdExporter.Services
 
             mdFileContent = RemoveHtmlCommentBlocks(mdFileContent);
 
-            mdFileContent = RemoveUTF8NonBreakingSpace(mdFileContent);
-
             if (AppSettings.PostProcessingRemoveQuotationBlocks)
             {
                 mdFileContent = RemoveQuotationBlocks(mdFileContent);
@@ -134,14 +132,6 @@ namespace alxnbl.OneNoteMdExporter.Services
         private static string RemoveOneNoteHeader(string pageTxt)
         {
             var pageTxtModified = Regex.Replace(pageTxt, @"^.+(\n|\r|\r\n){1,2}.+(\n|\r|\r\n){1,2}\d{2}:\d{2}\s+", "");
-
-            return pageTxtModified;
-        }
-
-        private static string RemoveUTF8NonBreakingSpace(string pageTxt)
-        {
-            // Max 2 consecutive linebreaks
-            var pageTxtModified = Regex.Replace(pageTxt, @"(\xa0|\xc2|\xc2\xa0)", string.Empty);
 
             return pageTxtModified;
         }

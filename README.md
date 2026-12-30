@@ -67,6 +67,8 @@ Command line is supported, run `OneNoteMdExporter.exe --help` for instructions.
 
 # Features and limitations
 
+Both formats preserve nonbreaking spaces in exported text, so words separated by these spaces in OneNote stay separated. To recover spaces missing from an older export, export again to a new folder and compare the affected notes before replacing them.
+
 | Export format: | Markdown | Joplin |
 | --- | --- | --- |
 | Hierarchy of sections | ✅ Folder hierarchy | ✅ Notebook hierarchy |
