@@ -22,5 +22,10 @@ namespace alxnbl.OneNoteMdExporter.Models
         /// Number of pages that fail to be exported
         /// </summary>
         public int PagesOnError { get; set; } = 0;
+
+        /// <summary>
+        /// Pages exported without pre-processing: their content is exported, but some formatting may be missing
+        /// </summary>
+        public IList<Page> DegradedPages { get; } = [];
     }
 }

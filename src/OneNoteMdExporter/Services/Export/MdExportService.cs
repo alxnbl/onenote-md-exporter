@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.Converters;
 using YamlDotNet.Serialization.NamingConventions;
@@ -58,28 +59,44 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
         protected override string GetAttachmentFilePath(Attachement attachment)
         {
-            if (attachment.OverrideExportFilePath != null)
+            if (attachment.OverrideExportFilePath == null)
+                return Path.Combine(GetResourceFolderPath(attachment.ParentPage), GetOriginalFileName(attachment) ?? attachment.Id + Path.GetExtension(attachment.FriendlyFileName));
+            else
                 return attachment.OverrideExportFilePath;
-
-            // For file attachments, use the original (friendly) file name so the resource folder stays human-readable
-            // (sanitized; duplicates handled by EnsureAttachmentFileIsNotUsed). Images extracted from the docx have no
-            // meaningful original name (all "image1.png"...), so keep the GUID to avoid mass name collisions.
-            var friendly = attachment.FriendlyFileName;
-            string fileName = (attachment.Type == AttachementType.File && !string.IsNullOrWhiteSpace(friendly))
-                ? string.Join("_", friendly.Split(Path.GetInvalidFileNameChars()))
-                : attachment.Id + Path.GetExtension(friendly ?? "");
-
-            return Path.Combine(GetResourceFolderPath(attachment.ParentPage), fileName);
         }
 
         /// <summary>
-        /// Relative path from the page's folder to the attachment file, with forward slashes.
-        /// Returned raw (not encoded): markdown links wrap it in angle brackets &lt;...&gt; (see
-        /// InsertPageMdAttachmentReference / image handling), which lets any valid Windows file name appear
-        /// literally without percent-encoding. HTML &lt;img src&gt; uses it raw too (images always have GUID names).
+        /// Get the original name of a file attachment, without the characters that cannot be used in a file name or in a link
         /// </summary>
+        /// <returns>NULL if the attachment has to be stored under its unique ID</returns>
+        private static string GetOriginalFileName(Attachement attachment)
+        {
+            if (!AppSettings.UseOriginalAttachmentFileNames || attachment.Type != AttachementType.File || attachment.FriendlyFileName == null)
+                return null;
+
+            var fileName = string.Join("_", attachment.FriendlyFileName.Split(Path.GetInvalidFileNameChars())).Replace('\u00A0', ' ');
+
+            // In a link, '#' starts an anchor, '%' an encoded character and '&' may start an HTML entity (&amp;)
+            fileName = Regex.Replace(fileName, @"[#%]|&(?=\w+;)", "_");
+
+            // Windows ignores these characters at the end of a file name
+            fileName = fileName.Trim().TrimEnd('.', ' ');
+
+            return fileName.Length == 0 ? null : fileName;
+        }
+
+        /// <summary>
+        /// Get relative path from Image's folder to attachment folder
+        /// </summary>
+        /// <param name="attachment"></param>
+        /// <returns></returns>
         protected override string GetAttachmentMdReference(Attachement attachment)
-            => Path.GetRelativePath(Path.GetDirectoryName(GetPageMdFilePath(attachment.ParentPage)), GetAttachmentFilePath(attachment)).Replace("\\", "/");
+        {
+            var path = Path.GetRelativePath(Path.GetDirectoryName(GetPageMdFilePath(attachment.ParentPage)), GetAttachmentFilePath(attachment)).Replace("\\", "/");
+
+            // Original names may contain spaces and parentheses, which are only valid in a link target between angle brackets
+            return GetOriginalFileName(attachment) == null ? path : $"<{path}>";
+        }
 
         public override NotebookExportResult ExportNotebookInTargetFormat(Notebook notebook, string sectionNameFilter = "", string pageNameFilter = "")
         {
@@ -116,7 +133,7 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
                 Log.Information($"- {Localizer.GetString("Page")} {++cmptPage}/{allPages.Count} : {page.Parent.Title} / {page.TitleWithPageLevelTabulation}");
                 var success = ExportPage(page);
 
-                if (!success) result.PagesOnError++;
+                RegisterPageResult(result, page, success);
             }
 
             return result;

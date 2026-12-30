@@ -45,7 +45,7 @@ namespace alxnbl.OneNoteMdExporter.Services
                 FileName = pandocPath,
                 Arguments = arguments,
                 UseShellExecute = false,
-                CreateNoWindow = true,
+                CreateNoWindow = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };

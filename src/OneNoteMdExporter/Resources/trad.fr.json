@@ -11,6 +11,8 @@
   "ChooseExportFormat2": "[2] Joplin Raw Folder",
   "StartExportingNotebook": "Début de l'export du bloc-note : {0}",
   "ExportSuccessful": "--> Export du bloc-note terminé\nDossier de l'export : '{0}'",
+  "ExportEndedWithDegradedPages": "--> ATTENTION: {0} page(s) ont été exportées sans pré-traitement.\nVeuillez les comparer avec OneNote : les paragraphes réduits, indicateurs, cases à cocher, retraits, couleurs de texte et surlignages peuvent manquer.\n{1}\nDossier de l'export : '{2}'",
+  "WarnPageExportedWithoutPreProcessing": "OneNote n'a pas pu copier la page dans le bloc-notes temporaire ({0}). La page d'origine est exportée sans pré-traitement, une partie de la mise en forme peut manquer.",
   "ErrorDuringPageProcessing": "Erreur durant le traitement de la page [{1}]. Page ignorée. Message d'erreur : {2}",
   "ErrorDuringPageProcessingIsOneNoteRunning": "Erreur durant le traitement de la page [{1}], page ignorée. La page est peut-être corrompue ou OneNote n'est pas démarré. Message d'erreur : {2}",
   "ErrorDuringPageProcessingRetryInProgress": "Erreur durant le traitement de la page [{1}], impossible de communiquer avec OneNote. Attente de {3}s avant nouvel essai.",
@@ -33,5 +35,8 @@
   "ExportEndedWithErrors": "--> ATTENTION: l'export du bloc-note s'est terminé avec {1} page(s) en erreur.\nVous pouvez consulter le détail des logs dans le fichier '{2}'.\nDossier de l'export : '{0}'",
   "ErrorPreventToCommunicateWithOneNote": "Une erreur s'est produit lors de la communication avec OneNote. Votre installation d'Office est peut être corrompue. Vous pouvez tenter de la réparer en exécutant l'utilitaire de réparation Office. Pour cela consulter la page suivante : https://support.microsoft.com/fr-fr/office/r%C3%A9parer-une-application-office-7821d4b6-7c1d-4205-aa0e-a6b40c5bb88b .",
   "NotebookProcessingStartingPhase1": "*** Phase 1: Construction de l'arborescence du blocnote est initialisation des metadata... ***",
-  "NotebookProcessingStartingPhase2": "*** Phase 2: Export du contenu et transformation... ***"
+  "NotebookProcessingStartingPhase2": "*** Phase 2: Export du contenu et transformation... ***",
+  "WarnAttachmentNotInCache": "La pièce jointe '{0}' n'est pas disponible dans le cache OneNote et n'a pas été exportée. Dans OneNote, activez 'Télécharger tous les fichiers et images' (Fichier > Options > Synchronisation), synchronisez le bloc-notes, puis relancez l'export.",
+  "WarnAttachmentLinkUnresolved": "La pièce jointe '{0}' a été exportée mais n'a pas pu être liée de manière fiable dans la page. Comparez la page avec OneNote et ajoutez le lien manuellement. Fichier(s) exporté(s) : {1}",
+  "WarnAttachmentLinkOrderAssumed": "Plusieurs pièces jointes de cette page se nomment '{0}'. Elles ont été liées dans l'ordre indiqué par OneNote : vérifiez que chaque lien ouvre le bon fichier. Fichier(s) exporté(s) : {1}"
 }

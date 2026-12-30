@@ -39,6 +39,11 @@ namespace alxnbl.OneNoteMdExporter.Models
         public IList<Attachement> ImageAttachements { get => Attachements.Where(a => a.Type == AttachementType.Image).ToList(); }
         public IList<Attachement> FileAttachements { get => Attachements.Where(a => a.Type == AttachementType.File).ToList(); }
 
+        /// <summary>
+        /// Names of the file attachments that are not available in the OneNote cache and cannot be exported
+        /// </summary>
+        public IList<string> MissingAttachementNames { get; } = [];
+
         public string Author { get; internal set; }
 
         /// <summary>
@@ -50,6 +55,11 @@ namespace alxnbl.OneNoteMdExporter.Models
         /// Override page md OneNote ID in case of XML content changed due page preprocessing so we need to store it at temporary OneNote notebook
         /// </summary>
         public string OverrideOneNoteId { get; set; }
+
+        /// <summary>
+        /// True if the page could not be pre-processed and its original version was exported instead
+        /// </summary>
+        public bool ExportedWithoutPreProcessing { get; set; }
 
         public string GetPageFileRelativePath(int pageTitleMaxLength) => Path.Combine(Parent.GetPath(pageTitleMaxLength), TitleWithNoInvalidChars(pageTitleMaxLength));
 

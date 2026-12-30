@@ -43,6 +43,7 @@ Command line is supported, run `OneNoteMdExporter.exe --help` for instructions.
 * Settings
   * `ProcessingOfPageHierarchy` : page hierarchy as parent folder of md file (ParentPage\Child Page.md ; default value) or as md file prefix (ParentPage_ChildPage.md)
   * `ResourceFolderLocation` : images and file attachments can be stored in a single folder at the root of the export or in a folder next to each md file
+  * `UseOriginalAttachmentFileNames` : store file attachments under their original file name (`report.pdf`) instead of a unique ID. Disabled by default. A number is added when several attachments have the same name (`report-1.pdf`). Images always use a unique ID.
   * `AddFrontMatterHeader` : add a YAML header containing page metadata at the beginning of each md file
     ```yaml
     ---
@@ -96,6 +97,10 @@ ___
 
 # FAQ
 
+* The export ends with a warning about pages exported without pre-processing
+  * OneNote could not copy these pages to the temporary notebook, so the original pages were exported. Text, images and attachments are exported, but collapsed paragraphs, tags, checkboxes, indentation, text colors and highlighting may be missing. Compare the pages listed in the warning with OneNote.
+  * File printouts are exported as images. The attached file is exported too, if there is one on the page.
+
 * An error `Unhandled exception. System.Runtime.InteropServices.COMException` occurs after starting the tool 
   * This error in usually caused by a problem specific to your computer installation. Consider :
     * Uninstall and reinstall Office
@@ -103,6 +108,13 @@ ___
 
 * Some of my images are lost / broken during export
   * Try to enable the option `Download all files and images` from `File -> Options -> Sync`. Force synchronisation of your notebook and try again the export.
+
+* Some attachments appear as `<<file.pdf>>` instead of a link
+  * Fixed cases: several attachments next to each other, file names containing characters escaped in markdown (`_`, `[`, `]`...), and one file referenced several times in a page. Files are still stored in the resource folder under a unique ID.
+  * Remaining cases are reported as warnings in the console and in the log file, with the name of the exported files:
+    * the file is not in the OneNote cache: enable `Download all files and images` as described above, then export again
+    * several files of the page have the same name: they are linked in the order given by OneNote, check that each link opens the expected file. If the number of files and references differ, the text is left as is and you need to add the links manually
+  * Notes that are already exported are not repaired. Keep a backup of your OneNote notebook and of your edited notes, export again in a new folder, and check the affected notes before replacing them.
 
 # Technical characteristics
 
