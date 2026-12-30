@@ -19,20 +19,5 @@ namespace alxnbl.OneNoteMdExporter.Models
         /// The target folder where to export the notebook
         /// </summary>
         public string ExportFolder { get; set; }
-
-        public IList<Attachement> GetAllAttachments()
-        {
-            var attachments = new List<Attachement>();
-
-            foreach (Section s in GetSections(false))
-            {
-                foreach (Page p in s.Childs.Cast<Page>())
-                {
-                    attachments.AddRange(p.Attachements);
-                }
-            }
-
-            return attachments;
-        }
     }
 }

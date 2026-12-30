@@ -1,4 +1,6 @@
+using alxnbl.OneNoteMdExporter.Infrastructure;
 using alxnbl.OneNoteMdExporter.Models;
+using alxnbl.OneNoteMdExporter.Services;
 using alxnbl.OneNoteMdExporter.Services.Export;
 using NUnit.Framework;
 using Serilog;
@@ -8,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -42,6 +45,8 @@ namespace alxnbl.OneNoteMdExporter.IntTests
         public void TearDown()
         {
             Log.Logger = _previousLogger;
+            AppSettings.UseOriginalAttachmentFileNames = false;
+            AppSettings.ResourceFolderLocation = ResourceFolderLocationEnum.RootFolder;
             Directory.Delete(_rootFolder, true);
         }
 
@@ -122,6 +127,91 @@ namespace alxnbl.OneNoteMdExporter.IntTests
 
             Assert.That(page.Attachements, Has.Count.EqualTo(1));
         }
+
+        [TestCase("Report (final), v+1.pdf", "Report (final), v+1.pdf")]
+        [TestCase("Größe_1[2].pdf", "Größe_1[2].pdf")]
+        [TestCase("README", "README")]
+        [TestCase("C# 100%20.pdf", "C_ 100_20.pdf")]
+        [TestCase("Q&amp;A R&D.pdf", "Q_amp;A R&D.pdf")]
+        [TestCase("a:b?.pdf", "a_b_.pdf")]
+        [TestCase("non\u00A0breaking.pdf", "non breaking.pdf")]
+        [TestCase("trailing. ", "trailing")]
+        public void OriginalFileNames_LinkResolvesAfterPostConversion(string name, string expectedFileName)
+        {
+            AppSettings.UseOriginalAttachmentFileNames = true;
+            var service = new TestMdExportService();
+            var page = CreatePage();
+
+            var md = service.Export(page, PageXml(File(name, "content")), Placeholder(name));
+            ConverterService.PageMdPostConversion(ref md);
+
+            var exportedFile = LinkedFiles(service, page, md).Single();
+            Assert.That(Path.GetFileName(exportedFile), Is.EqualTo(expectedFileName));
+            Assert.That(Directory.GetFiles(Path.GetDirectoryName(exportedFile)).Select(Path.GetFileName), Is.EqualTo(new[] { expectedFileName }));
+            Assert.That(System.IO.File.ReadAllText(exportedFile), Is.EqualTo("content"));
+            Assert.That(_logs.Warnings, Is.Empty);
+        }
+
+        [TestCase(ResourceFolderLocationEnum.RootFolder)]
+        [TestCase(ResourceFolderLocationEnum.PageParentFolder)]
+        public void OriginalFileNames_SameNameInSeveralPages_KeepsEveryFile(ResourceFolderLocationEnum location)
+        {
+            AppSettings.UseOriginalAttachmentFileNames = true;
+            AppSettings.ResourceFolderLocation = location;
+            var service = new TestMdExportService();
+            var page1 = CreatePage();
+            var page2 = new Page((Section)page1.Parent) { Title = "Page 2" };
+            page1.Parent.Childs.Add(page2);
+
+            var md1 = service.Export(page1, PageXml(File("report.pdf", "1"), File("report-1.pdf", "2")), Placeholder("report-1.pdf") + Placeholder("report.pdf"));
+            // Windows file names are case-insensitive
+            var md2 = service.Export(page2, PageXml(File("REPORT.pdf", "3"), File("other.pdf", "4")), Placeholder("REPORT.pdf") + Placeholder("other.pdf"));
+
+            var files = LinkedFiles(service, page1, md1).Concat(LinkedFiles(service, page2, md2)).ToList();
+            Assert.That(files.Select(Path.GetFileName), Is.EqualTo(new[] { "report-1.pdf", "report.pdf", "REPORT-2.pdf", "other.pdf" }));
+            Assert.That(files.Select(System.IO.File.ReadAllText), Is.EqualTo(new[] { "2", "1", "3", "4" }));
+        }
+
+        [Test]
+        public void OriginalFileNames_PageProcessedAgainAfterAnError_IsExported()
+        {
+            AppSettings.UseOriginalAttachmentFileNames = true;
+            var service = new TestMdExportService();
+            var page = CreatePage();
+
+            service.Export(page, PageXml(File("a.pdf", "first attempt")), Placeholder("a.pdf"));
+            var md = service.Export(page, PageXml(File("a.pdf", "second attempt")), Placeholder("a.pdf"));
+
+            Assert.That(System.IO.File.ReadAllText(LinkedFiles(service, page, md).Single()), Is.EqualTo("second attempt"));
+        }
+
+        [Test]
+        public void OriginalFileNames_DoNotApplyToJoplin()
+        {
+            AppSettings.UseOriginalAttachmentFileNames = true;
+            var service = new TestJoplinExportService();
+            var page = CreatePage();
+
+            var md = service.Export(page, PageXml(File("a.pdf", "content a")), Placeholder("a.pdf"));
+
+            var id = page.Attachements.Single().Id;
+            Assert.That(md, Is.EqualTo($"[a.pdf](:/{id})"));
+            Assert.That(System.IO.File.Exists(Path.Combine(service.ResourceFolderPath(page), id + ".pdf")));
+        }
+
+        /// <summary>
+        /// Attachment reference as written by PanDoc
+        /// </summary>
+        private static string Placeholder(string fileName) => $@"\<\<{Regex.Replace(fileName, @"[\[\]_&]", @"\$0")}\>\>";
+
+        /// <summary>
+        /// Resolve the links like a markdown reader: HTML entities and encoded characters are decoded, '#' starts an anchor
+        /// </summary>
+        private static List<string> LinkedFiles(TestMdExportService service, Page page, string md)
+            => Regex.Matches(md, @"\]\(<(?<target>[^<>]+)>\)")
+                .Select(l => Uri.UnescapeDataString(WebUtility.HtmlDecode(l.Groups["target"].Value).Split('#')[0]))
+                .Select(target => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(service.PageMdFilePath(page)), target)))
+                .ToList();
 
         private Page CreatePage()
         {

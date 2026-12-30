@@ -64,6 +64,12 @@ namespace alxnbl.OneNoteMdExporter.Infrastructure
         public static string ResourceFolderName { get; set; } = "_resources";
 
         /// <summary>
+        /// Store file attachments under their original file name instead of a unique ID. Images always use a unique ID.
+        /// Apply to : Markdown Format
+        /// </summary>
+        public static bool UseOriginalAttachmentFileNames { get; set; } = false;
+
+        /// <summary>
         /// OneNote indentation handling
         /// </summary>
         public static IndentingStyleEnum IndentingStyle { get; set; } = IndentingStyleEnum.ConvertToBullets;

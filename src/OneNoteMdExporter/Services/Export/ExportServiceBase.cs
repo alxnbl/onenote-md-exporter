@@ -681,35 +681,20 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
         }
 
         /// <summary>
-        /// Suffix the attachment file name if it conflicts with an other attachment previously attached to the notebook export
+        /// Suffix the attachment file name if a file with the same name was already exported
         /// </summary>
         /// <param name="page">The parent Page</param>
         /// <param name="attach">The attachment</param>
         private void EnsureAttachmentFileIsNotUsed(Page page, Attachement attach)
         {
-            var notUseFileNameFound = false;
-            var cmpt = 0;
             var attachmentFilePath = GetAttachmentFilePath(attach);
+            var candidateFilePath = attachmentFilePath;
 
-            while (!notUseFileNameFound)
+            for (var cmpt = 1; File.Exists(candidateFilePath); cmpt++)
             {
-                var candidateFilePath = cmpt == 0 ? attachmentFilePath :
-                    $"{Path.ChangeExtension(attachmentFilePath, null)}-{cmpt}{Path.GetExtension(attachmentFilePath)}";
-
-                var attachmentFileNameAlreadyUsed = page.GetNotebook().GetAllAttachments().Any(a => a != attach && PathExtensions.PathEquals(GetAttachmentFilePath(a), candidateFilePath));
-
-                // because of using guid, this step should no longer needed and need to be removed
-                if (!attachmentFileNameAlreadyUsed)
-                {
-                    if (cmpt > 0)
-                        attach.OverrideExportFilePath = candidateFilePath;
-
-                    notUseFileNameFound = true;
-                }
-                else
-                    cmpt++;
+                candidateFilePath = $"{Path.ChangeExtension(attachmentFilePath, null)}-{cmpt}{Path.GetExtension(attachmentFilePath)}";
+                attach.OverrideExportFilePath = candidateFilePath;
             }
-
         }
 
 

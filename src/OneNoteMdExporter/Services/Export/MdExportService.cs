@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.Converters;
 using YamlDotNet.Serialization.NamingConventions;
@@ -59,9 +60,29 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
         protected override string GetAttachmentFilePath(Attachement attachment)
         {
             if (attachment.OverrideExportFilePath == null)
-                return Path.Combine(GetResourceFolderPath(attachment.ParentPage), attachment.Id + Path.GetExtension(attachment.FriendlyFileName));
+                return Path.Combine(GetResourceFolderPath(attachment.ParentPage), GetOriginalFileName(attachment) ?? attachment.Id + Path.GetExtension(attachment.FriendlyFileName));
             else
                 return attachment.OverrideExportFilePath;
+        }
+
+        /// <summary>
+        /// Get the original name of a file attachment, without the characters that cannot be used in a file name or in a link
+        /// </summary>
+        /// <returns>NULL if the attachment has to be stored under its unique ID</returns>
+        private static string GetOriginalFileName(Attachement attachment)
+        {
+            if (!AppSettings.UseOriginalAttachmentFileNames || attachment.Type != AttachementType.File || attachment.FriendlyFileName == null)
+                return null;
+
+            var fileName = string.Join("_", attachment.FriendlyFileName.Split(Path.GetInvalidFileNameChars())).Replace('\u00A0', ' ');
+
+            // In a link, '#' starts an anchor, '%' an encoded character and '&' may start an HTML entity (&amp;)
+            fileName = Regex.Replace(fileName, @"[#%]|&(?=\w+;)", "_");
+
+            // Windows ignores these characters at the end of a file name
+            fileName = fileName.Trim().TrimEnd('.', ' ');
+
+            return fileName.Length == 0 ? null : fileName;
         }
 
         /// <summary>
@@ -70,7 +91,12 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
         /// <param name="attachment"></param>
         /// <returns></returns>
         protected override string GetAttachmentMdReference(Attachement attachment)
-            => Path.GetRelativePath(Path.GetDirectoryName(GetPageMdFilePath(attachment.ParentPage)), GetAttachmentFilePath(attachment)).Replace("\\", "/");
+        {
+            var path = Path.GetRelativePath(Path.GetDirectoryName(GetPageMdFilePath(attachment.ParentPage)), GetAttachmentFilePath(attachment)).Replace("\\", "/");
+
+            // Original names may contain spaces and parentheses, which are only valid in a link target between angle brackets
+            return GetOriginalFileName(attachment) == null ? path : $"<{path}>";
+        }
 
         public override NotebookExportResult ExportNotebookInTargetFormat(Notebook notebook, string sectionNameFilter = "", string pageNameFilter = "")
         {

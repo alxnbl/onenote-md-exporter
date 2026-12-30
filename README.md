@@ -43,6 +43,7 @@ Command line is supported, run `OneNoteMdExporter.exe --help` for instructions.
 * Settings
   * `ProcessingOfPageHierarchy` : page hierarchy as parent folder of md file (ParentPage\Child Page.md ; default value) or as md file prefix (ParentPage_ChildPage.md)
   * `ResourceFolderLocation` : images and file attachments can be stored in a single folder at the root of the export or in a folder next to each md file
+  * `UseOriginalAttachmentFileNames` : store file attachments under their original file name (`report.pdf`) instead of a unique ID. Disabled by default. A number is added when several attachments have the same name (`report-1.pdf`). Images always use a unique ID.
   * `AddFrontMatterHeader` : add a YAML header containing page metadata at the beginning of each md file
     ```yaml
     ---
