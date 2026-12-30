@@ -4,6 +4,7 @@ using Microsoft.VisualBasic.FileIO;
 using Serilog;
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Xml.Linq;
 
 namespace alxnbl.OneNoteMdExporter.Models
@@ -29,6 +30,7 @@ namespace alxnbl.OneNoteMdExporter.Models
         /// </summary>
         /// <param name="xmlPageContent">Page to clone</param>
         /// <returns>Temporary OneNote ID of cloned page</returns>
+        /// <exception cref="PageCloneException">OneNote rejected the content of this page</exception>
         public static string ClonePage(XElement xmlPageContent)
         {
             Log.Debug($"Start cloning page {xmlPageContent.Attribute("ID")}");
@@ -51,11 +53,7 @@ namespace alxnbl.OneNoteMdExporter.Models
                 Log.Debug(@$"Created temporary section: {OneNotePath}\{sectionName}");
             }
 
-            // When cloning a page need to remove all object ID's as OneNote needs to write them out
-            foreach (var xmlElement in xmlPageContent.Descendants())
-            {
-                xmlElement.Attribute("objectID")?.Remove();
-            }
+            RemoveNonCloneableContent(xmlPageContent);
 
             // Create the new Page and write it to OneNote
             oneNoteApp.CreateNewPage(SectionOneNoteId, out string tempPageId);
@@ -64,11 +62,43 @@ namespace alxnbl.OneNoteMdExporter.Models
             xmlPageContent.Attribute("ID").Value = tempPageId;
 
             // Replace created temp page with our page content
-            oneNoteApp.UpdatePageContent(xmlPageContent.ToString(SaveOptions.DisableFormatting));
+            // Only this call depends on the content of the page: other errors, like a missing temporary section, would affect all pages
+            try
+            {
+                oneNoteApp.UpdatePageContent(xmlPageContent.ToString(SaveOptions.DisableFormatting));
+            }
+            catch (COMException ex) when (PageCloneException.IsExpected(ex))
+            {
+                throw new PageCloneException(ex);
+            }
 
             Log.Debug($"Page successfully cloned to the temp page {tempPageId}");
 
             return tempPageId;
+        }
+
+        /// <summary>
+        /// Remove from the page XML what OneNote returns but does not accept when the page is written to another notebook
+        /// </summary>
+        /// <param name="xmlPageContent">Page to clone</param>
+        public static void RemoveNonCloneableContent(XElement xmlPageContent)
+        {
+            var ns = xmlPageContent.Name.Namespace;
+
+            // Unread state is not supported by the temporary notebook (0x8004202B)
+            xmlPageContent.Attribute("isUnread")?.Remove();
+
+            // Source document of file printouts: OneNote only returns a reference that is not valid in another page (0x80042014).
+            // The printed pages are kept, as they are also stored as images
+            xmlPageContent.Elements(ns + "XPSFile").Remove();
+
+            foreach (var xmlElement in xmlPageContent.Descendants())
+            {
+                xmlElement.Attribute("xpsFileIndex")?.Remove();
+
+                // OneNote needs to write out new object ID's
+                xmlElement.Attribute("objectID")?.Remove();
+            }
         }
 
         /// <summary>

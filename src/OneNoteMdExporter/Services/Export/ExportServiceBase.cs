@@ -97,19 +97,12 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
         {
             try
             {
-                string xmlPageContentStr;
-                try
-                {
-                    OneNoteApp.Instance.GetPageContent(page.OneNoteId, out xmlPageContentStr, PageInfo.piBinaryDataFileType);
-                }
-                catch (COMException exGpc)
-                {
-                    // Some pages contain embedded objects (e.g. file printouts / scanned documents) whose binary
-                    // content OneNote refuses to return (0x80042014 hrObjectDoesNotExist / 0x8004202B). In that case,
-                    // retry without binaries so the page text and structure are still exported (embedded files lost).
-                    Log.Warning($"{page.OneNoteId}: GetPageContent(piBinaryDataFileType) failed ({exGpc.Message}). Retrying without binaries (piBasic).");
-                    OneNoteApp.Instance.GetPageContent(page.OneNoteId, out xmlPageContentStr, PageInfo.piBasic);
-                }
+                page.ExportedWithoutPreProcessing = false;
+
+                OneNoteApp.Instance.GetPageContent(page.OneNoteId, out var xmlPageContentStr, PageInfo.piBinaryDataFileType);
+
+                // Alternative : return page content without binaries
+                //oneNoteApp.GetHierarchy(page.OneNoteId, HierarchyScope.hsChildren, out var xmlAttach);
 
                 var xmlPageContent = XDocument.Parse(xmlPageContentStr).Root;
                 var ns = xmlPageContent.Name.Namespace;
@@ -126,13 +119,12 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
                         // Make various OneNote XML fixes before page export
                         page.OverrideOneNoteId = PageXmlPreProcessing(xmlPageContent);
                     }
-                    catch (COMException exPre)
+                    catch (PageCloneException ex)
                     {
-                        // Cloning the pre-processed page into the temporary notebook fails for pages containing
-                        // embedded objects such as file printouts / scanned documents (0x80042014 hrObjectDoesNotExist).
-                        // Fall back to exporting the original page without pre-processing so its content is not lost.
-                        Log.Warning($"{page.OneNoteId}: page pre-processing/clone failed ({exPre.Message}). Exporting original page without pre-processing.");
+                        // Export the original page instead of losing it, and report it in the final summary
                         page.OverrideOneNoteId = null;
+                        page.ExportedWithoutPreProcessing = true;
+                        LogError(page, ex, string.Format(Localizer.GetString("WarnPageExportedWithoutPreProcessing"), ex.Message));
                     }
                 }
 
@@ -255,6 +247,17 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Update the notebook result, used for the final summary, after the export of a page
+        /// </summary>
+        protected static void RegisterPageResult(NotebookExportResult result, Page page, bool success)
+        {
+            if (!success)
+                result.PagesOnError++;
+            else if (page.ExportedWithoutPreProcessing)
+                result.DegradedPages.Add(page);
         }
 
         protected abstract string GetPageWikilink(string linkText, string mdFilePath, string pageId);

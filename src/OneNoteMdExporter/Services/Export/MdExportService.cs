@@ -107,7 +107,7 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
                 Log.Information($"- {Localizer.GetString("Page")} {++cmptPage}/{allPages.Count} : {page.Parent.Title} / {page.TitleWithPageLevelTabulation}");
                 var success = ExportPage(page);
 
-                if (!success) result.PagesOnError++;
+                RegisterPageResult(result, page, success);
             }
 
             return result;

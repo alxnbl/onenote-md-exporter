@@ -172,10 +172,20 @@ namespace alxnbl.OneNoteMdExporter
                         Console.ReadLine();
                     }
                 }
-                else
+                else if (result.DegradedPages.Count == 0)
                 {
                     Log.Information("");
                     Log.Information(Localizer.GetString("ExportSuccessful"), Path.GetFullPath(notebook.ExportFolder));
+                    Log.Information("");
+                }
+
+                if (result.DegradedPages.Count > 0)
+                {
+                    Log.Information("");
+                    // Highlight warning message
+                    Console.BackgroundColor = ConsoleColor.DarkMagenta;
+                    Log.Warning("{Message:l}", GetDegradedPagesMessage(notebook, result));
+                    Console.BackgroundColor = ConsoleColor.Black;
                     Log.Information("");
                 }
             }
@@ -195,6 +205,17 @@ namespace alxnbl.OneNoteMdExporter
                 Log.Information(Localizer.GetString("EndOfExport"));
                 Console.ReadLine();
             }
+        }
+
+        /// <summary>
+        /// Final warning listing the pages exported without pre-processing and what to check
+        /// </summary>
+        public static string GetDegradedPagesMessage(Notebook notebook, NotebookExportResult result)
+        {
+            var pages = result.DegradedPages.Select(p => $"  - {p.GetPageFileRelativePath(AppSettings.MdMaxFileLength)}");
+
+            return string.Format(Localizer.GetString("ExportEndedWithDegradedPages"),
+                result.DegradedPages.Count, string.Join('\n', pages), Path.GetFullPath(notebook.ExportFolder));
         }
 
         private static void UpdateSettingsForm()

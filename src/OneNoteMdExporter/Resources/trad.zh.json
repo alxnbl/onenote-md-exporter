@@ -11,6 +11,8 @@
   "ChooseExportFormat2": "[2] Joplin Raw Folder",
   "StartExportingNotebook": "开始导出笔记本: {0}",
   "ExportSuccessful": "--> 笔记本导出成功\n导出路径为 : '{0}'",
+  "ExportEndedWithDegradedPages": "--> 警告：{0} 个页面未经预处理即已导出。\n请与 OneNote 中的页面进行比较：折叠的段落、标记、复选框、缩进、文字颜色和突出显示可能丢失。\n{1}\n导出路径为 : '{2}'",
+  "WarnPageExportedWithoutPreProcessing": "OneNote 无法将该页面复制到临时笔记本（{0}）。将直接导出原始页面，不进行预处理，部分格式可能丢失。",
   "ErrorDuringPageProcessing": "页面处理过程中出现错误 {0} [{1}]. 页面忽略。错误消息 : {2}",
   "ErrorDuringSectionProcessing": "处理分区时出现错误 {0} [{1}]. 错误信息 : {2}",
   "ErrorDuringNotebookProcessingNbTree": "处理笔记本时发生错误 {0} [{1}]. 无法浏览笔记本树。错误消息 : {2}",
