@@ -11,6 +11,8 @@
   "ChooseExportFormat2": "[2] Carpeta Raw de Joplin",
   "StartExportingNotebook": "Iniciando exportación del cuaderno: {0}",
   "ExportSuccessful": "--> Exportación del cuaderno completada con éxito\nCarpeta de exportación : '{0}'",
+  "ExportEndedWithDegradedPages": "--> ADVERTENCIA: {0} página(s) se han exportado sin preprocesamiento.\nCompárelas con OneNote: pueden faltar párrafos contraídos, etiquetas, casillas, sangrías, colores de texto y resaltados.\n{1}\nCarpeta de exportación : '{2}'",
+  "WarnPageExportedWithoutPreProcessing": "OneNote no pudo copiar la página en el cuaderno temporal ({0}). La página original se exporta sin preprocesamiento, puede faltar parte del formato.",
   "ErrorDuringPageProcessing": "Error durante el procesamiento de la página {0} [{1}]. Página ignorada. Mensaje de error : {2}",
   "ErrorDuringPageProcessingIsOneNoteRunning": "Error durante el procesamiento de la página {0} [{1}], página ignorada. La página puede estar corrupta, o OneNote no está en ejecución. Mensaje de error : {2}",
   "ErrorDuringPageProcessingRetryInProgress": "Error durante el procesamiento de la página {0} [{1}], no se puede comunicar con OneNote. Esperando {3}s antes de reintentar.",

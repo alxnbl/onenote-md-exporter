@@ -97,6 +97,8 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
         {
             try
             {
+                page.ExportedWithoutPreProcessing = false;
+
                 OneNoteApp.Instance.GetPageContent(page.OneNoteId, out var xmlPageContentStr, PageInfo.piBinaryDataFileType);
 
                 // Alternative : return page content without binaries
@@ -112,8 +114,18 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
                 if (!AppSettings.DisablePageXmlPreProcessing)
                 {
-                    // Make various OneNote XML fixes before page export
-                    page.OverrideOneNoteId = PageXmlPreProcessing(xmlPageContent);
+                    try
+                    {
+                        // Make various OneNote XML fixes before page export
+                        page.OverrideOneNoteId = PageXmlPreProcessing(xmlPageContent);
+                    }
+                    catch (PageCloneException ex)
+                    {
+                        // Export the original page instead of losing it, and report it in the final summary
+                        page.OverrideOneNoteId = null;
+                        page.ExportedWithoutPreProcessing = true;
+                        LogError(page, ex, string.Format(Localizer.GetString("WarnPageExportedWithoutPreProcessing"), ex.Message));
+                    }
                 }
 
                 // Register page and section mappings for link conversion
@@ -235,6 +247,17 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Update the notebook result, used for the final summary, after the export of a page
+        /// </summary>
+        protected static void RegisterPageResult(NotebookExportResult result, Page page, bool success)
+        {
+            if (!success)
+                result.PagesOnError++;
+            else if (page.ExportedWithoutPreProcessing)
+                result.DegradedPages.Add(page);
         }
 
         protected abstract string GetPageWikilink(string linkText, string mdFilePath, string pageId);

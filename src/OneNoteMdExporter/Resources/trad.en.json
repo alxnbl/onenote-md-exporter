@@ -11,6 +11,8 @@
   "ChooseExportFormat2": "[2] Joplin Raw Folder",
   "StartExportingNotebook": "Start exporting notebook: {0}",
   "ExportSuccessful": "--> Notebook export successful\nExport folder : '{0}'",
+  "ExportEndedWithDegradedPages": "--> WARNING: {0} page(s) were exported without pre-processing.\nPlease compare them with OneNote: collapsed paragraphs, tags, checkboxes, indentation, text colors and highlighting may be missing.\n{1}\nExport folder : '{2}'",
+  "WarnPageExportedWithoutPreProcessing": "OneNote could not copy the page to the temporary notebook ({0}). The original page is exported without pre-processing, some formatting may be missing.",
   "ErrorDuringPageProcessing": "Error during processing of page {0} [{1}]. Page ignored. Error message : {2}",
   "ErrorDuringPageProcessingIsOneNoteRunning": "Error during processing of page {0} [{1}], page ignored. The page can be corrupted, or OneNote is not running. Error message : {2}",
   "ErrorDuringPageProcessingRetryInProgress": "Error during processing of page {0} [{1}], unable to communicate with OneNote. Waiting {3}s before retry.",

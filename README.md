@@ -96,6 +96,10 @@ ___
 
 # FAQ
 
+* The export ends with a warning about pages exported without pre-processing
+  * OneNote could not copy these pages to the temporary notebook, so the original pages were exported. Text, images and attachments are exported, but collapsed paragraphs, tags, checkboxes, indentation, text colors and highlighting may be missing. Compare the pages listed in the warning with OneNote.
+  * File printouts are exported as images. The attached file is exported too, if there is one on the page.
+
 * An error `Unhandled exception. System.Runtime.InteropServices.COMException` occurs after starting the tool 
   * This error in usually caused by a problem specific to your computer installation. Consider :
     * Uninstall and reinstall Office

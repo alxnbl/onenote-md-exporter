@@ -11,6 +11,8 @@
   "ChooseExportFormat2": "[2] Joplin Raw Folder",
   "StartExportingNotebook": "Début de l'export du bloc-note : {0}",
   "ExportSuccessful": "--> Export du bloc-note terminé\nDossier de l'export : '{0}'",
+  "ExportEndedWithDegradedPages": "--> ATTENTION: {0} page(s) ont été exportées sans pré-traitement.\nVeuillez les comparer avec OneNote : les paragraphes réduits, indicateurs, cases à cocher, retraits, couleurs de texte et surlignages peuvent manquer.\n{1}\nDossier de l'export : '{2}'",
+  "WarnPageExportedWithoutPreProcessing": "OneNote n'a pas pu copier la page dans le bloc-notes temporaire ({0}). La page d'origine est exportée sans pré-traitement, une partie de la mise en forme peut manquer.",
   "ErrorDuringPageProcessing": "Erreur durant le traitement de la page [{1}]. Page ignorée. Message d'erreur : {2}",
   "ErrorDuringPageProcessingIsOneNoteRunning": "Erreur durant le traitement de la page [{1}], page ignorée. La page est peut-être corrompue ou OneNote n'est pas démarré. Message d'erreur : {2}",
   "ErrorDuringPageProcessingRetryInProgress": "Erreur durant le traitement de la page [{1}], impossible de communiquer avec OneNote. Attente de {3}s avant nouvel essai.",

@@ -56,6 +56,11 @@ namespace alxnbl.OneNoteMdExporter.Models
         /// </summary>
         public string OverrideOneNoteId { get; set; }
 
+        /// <summary>
+        /// True if the page could not be pre-processed and its original version was exported instead
+        /// </summary>
+        public bool ExportedWithoutPreProcessing { get; set; }
+
         public string GetPageFileRelativePath(int pageTitleMaxLength) => Path.Combine(Parent.GetPath(pageTitleMaxLength), TitleWithNoInvalidChars(pageTitleMaxLength));
 
         /// <summary>

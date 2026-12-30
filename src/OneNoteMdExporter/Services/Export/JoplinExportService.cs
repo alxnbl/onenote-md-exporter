@@ -112,7 +112,7 @@ namespace alxnbl.OneNoteMdExporter.Services.Export
 
                 var success = ExportPage(page);
 
-                if (!success) result.PagesOnError++;
+                RegisterPageResult(result, page, success);
             }
 
             return result;
